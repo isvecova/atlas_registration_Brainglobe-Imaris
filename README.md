@@ -2,7 +2,7 @@
 
 This repository contains a pipeline for registering Imaris .ims brain images to a BrainGlobe atlas, processing the resulting masks and uploading them to Imaris as surfaces. The pipeline is divided into 3 main parts, that can be used separately:
 
-1. Raw .ims data downscaling (ImageJ macro: `00a_rescaleMacroBatch.ijm`/`00b_rescaleMacro.ijm`), followed by brain atlas registration in BrainGlobe (not automated)
+1. Raw `.ims` data downscaling using the ImageJ macros (`00a_rescaleMacroBatch.ijm` or `00b_rescaleMacro.ijm`) or the Python script (`00_alternative_rescale_script.py`), followed by manual brain atlas registration in BrainGlobe.
 2. Processing of the brain region mask (Python script: `01_mask_processing_pipeline.py`) - adjusting the level of details, discarding small disconnected components and converting the mask from 32-bit to 16-bit image. 
 3. Importing the mask to Imaris (built-in Imaris function) followed by importing corresponding brain region and IDs (custom Imaris XTension: `XT_ImportBrainRegionIdentificators.m`).
 
@@ -10,7 +10,7 @@ This repository contains a pipeline for registering Imaris .ims brain images to 
 
 ## &#x20;Requirements
 
-- [ImageJ / Fiji](https://fiji.sc/) ([Schindelin et al., 2012](https://doi.org/10.1038/nmeth.2019)) - for part 1
+- [ImageJ / Fiji](https://fiji.sc/) ([Schindelin et al., 2012](https://doi.org/10.1038/nmeth.2019)) - for macro-based rescaling in part 1
 - [Miniconda](https://docs.conda.io/en/latest/miniconda.html) - for part 1 and 2
 - [Python 3.12](https://www.python.org/) - for part 1 and 2
 - [BrainGlobe](https://brainglobe.info/) ([Claudi et al., 2021](https://joss.theoj.org/papers/10.21105/joss.02668); [Tyson et al., 2022](https://doi.org/10.1038/s41598-021-04676-9)) - for part 1 and 2
@@ -51,9 +51,27 @@ Restart Imaris.
 
 Rescaling is included for easier handling of large datasets. (such as in case of lightsheet data)
 
-1. Open the macro script in Fiji. If you want to process more files at once, open the batch script option (`00a_rescaleMacro.ijm`), otherwise, use the second option that will process a single image (`00b_rescaleMacro.ijm`)
+1. In Fiji, open `00a_rescaleMacroBatch.ijm` to process multiple files or `00b_rescaleMacro.ijm` to process a single image.
 2. In the macro, adjust parameters if needed.
 3. Run the macro.
+
+### Rescaling (Python alternative)
+
+The Python script was developed because Bio-Formats in Fiji/ImageJ can fail to open `.ims` files processed in Imaris 11 that contain a saved workflow. The script reads image data directly from the `.ims` file using `h5py`, bypassing Bio-Formats. Oxford Instruments lists the import issue as fixed in Imaris 11.1. [Imaris 11.1 release notes, bug 57931](https://imaris.oxinst.com/support/imaris-release-notes/imaris-11-1-0)
+
+From the repository folder, activate the Python environment from the installation steps, install the dependencies, and launch the script.
+
+```bash
+conda activate brainglobe_env
+python -m pip install h5py pandas scikit-image tifffile
+python 00_alternative_rescale_script.py
+```
+
+1. Choose **No** to select one `.ims` file or **Yes** to process every `.ims` file in a selected folder and its subfolders.
+2. Enter the autofluorescence channel number. The first channel is `0`, the second is `1`, and the same number is used for every file in a batch.
+3. Use the TIFF saved as `downsampled/processed_<original_name>.tif` beside each input file for registration. The default target voxel size is 20 µm.
+
+**[Detailed Python rescaling guide](docs/00_alternative_rescale_script_documentation.md)**
 
 ### Registration (manually in Napari + BrainGlobe)
 
@@ -64,7 +82,7 @@ Rescaling is included for easier handling of large datasets. (such as in case of
    - **Atlas**: `perens_lsmf_mouse_20um` suitable for lightsheet data, or other selected
    - **Orientation**: Use *Check Orientation* tool ([docs](https://brainglobe.info/documentation/brainreg/user-guide/checking-orientation.html))
    - **Region**: Full brain or left/right hemisphere
-   - **Voxel size**: \~20 µm (check in Fiji: *Image → Properties*)
+   - **Voxel size**: Use the final X, Y, and Z voxel sizes printed by the Python script, or check the macro output in Fiji under *Image → Properties*.
    - **Save original orientation**: Check this option
    - **Output directory**: Set accordingly
    - Keep other settings default unless optimizing

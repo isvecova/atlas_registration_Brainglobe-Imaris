@@ -123,7 +123,7 @@ region_id,region_name
 
 ### Workflow position
 The XTension is used in step 3 of the pipeline:
-1. **ImageJ**: Rescale images → `processed_*.tif`
+1. **ImageJ or Python** → Rescale images to `processed_*.tif`
     
     **Napari/BrainGlobe**: Register to atlas → `registered_atlas_original_orientation.tiff`
 2. **Python**: Process mask → `adjusted_mask.tiff`, `used_region_ids.csv`

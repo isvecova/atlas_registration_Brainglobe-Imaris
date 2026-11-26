@@ -5,6 +5,8 @@
 The `00a_rescaleMacroBatch.ijm` ImageJ macro script automatically processes all `.ims` files in a folder by rescaling them to match the voxel size of a target atlas (by default set for the Perens LSFM mouse atlas at 20 μm/pixel resolution). 
 The `00b_rescaleMacro.ijm` script does the same thing, except for processing individual `.ims` file rather than entire folder.
 
+If the Bio-Formats Importer fails to open an `.ims` file, including affected files processed in Imaris 11 with a saved workflow, use the [Python rescaling script](00_alternative_rescale_script_documentation.md) to read the image data directly.
+
 ## Purpose
 
 The macro serves as the first step in the brain atlas registration pipeline, preparing images for subsequent registration by:

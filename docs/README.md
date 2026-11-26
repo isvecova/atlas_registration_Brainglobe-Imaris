@@ -11,6 +11,10 @@ This directory contains detailed documentation for all scripts and components in
   - Automated rescaling to atlas resolution
   - Parameter configuration and optimization
 
+- **[Python Rescaling Script](00_alternative_rescale_script_documentation.md)** (`00_alternative_rescale_script.py`)
+  - Direct `.ims` reading for files that Bio-Formats cannot open, including affected Imaris 11 files with a saved workflow
+  - Single-file or recursive folder processing, with autofluorescence channel selection
+
 - **[Mask Processing Pipeline](01_mask_processing_pipeline_documentation.md)** (`01_mask_processing_pipeline.py`)
   - Complete mask processing workflow
   - Region simplification and cleanup
@@ -23,7 +27,7 @@ This directory contains detailed documentation for all scripts and components in
 ## Quick reference
 
 ### Pipeline Overview
-1. **Rescaling** (ImageJ) → Convert images to atlas resolution
+1. **Rescaling** (ImageJ or Python) → Convert images to atlas resolution
   **Registration** (Napari/BrainGlobe) → Align images to atlas
 2. **Mask processing** (Python) → Simplify and clean masks
 3. **Imaris import and visualization** (Imaris) → Import and label brain regions
