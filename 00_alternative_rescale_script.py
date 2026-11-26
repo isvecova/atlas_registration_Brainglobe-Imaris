@@ -83,7 +83,7 @@ def rescale_ims_file(ims_path, channel):
         out_dir / f"processed_{ims_path.stem}.tif",
         img_rescaled.astype("uint16"),
         imagej=True,
-        resolution=(final_voxel_size_x, final_voxel_size_y),
+        resolution=(1 / final_voxel_size_x, 1 / final_voxel_size_y),
         metadata={"spacing": final_voxel_size_z, "unit": "um", "axes": "ZYX"},
     )
 
